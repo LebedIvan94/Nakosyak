@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Накосяк">
+<meta name="theme-color" content="#14213d">
+<title>Протокол накосяка</title>
+<style>
+:root{--bg:#e9edf3;--paper:#fbfcfe;--ink:#14213d;--mute:#5a6580;--line:#c9d1df;--red:#d62839;--yel:#ffc233;--grn:#2a9d6f;--chip:#eef2f8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--paper:#171f36;--ink:#eef2fb;--mute:#9aa6c4;--line:#2c3757;--red:#ff5266;--yel:#ffc233;--grn:#46c493;--chip:#1f2945;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1424;--paper:#171f36;--ink:#eef2fb;--mute:#9aa6c4;--line:#2c3757;--red:#ff5266;--yel:#ffc233;--grn:#46c493;--chip:#1f2945;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 120px}
+h1{font:900 clamp(30px,8vw,48px)/1 Impact,"Arial Black",system-ui,sans-serif;margin:8px 0 4px;letter-spacing:.5px}
+.sub{color:var(--mute);margin:0 0 18px}
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:14px;margin-bottom:14px;box-shadow:4px 4px 0 var(--ink)}
+h2{font-size:18px;margin:0 0 10px}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{flex:1}
+.row .p{color:var(--mute);font-size:13px}
+.cnt{display:flex;align-items:center;gap:8px}
+.cnt button{width:34px;height:34px;border:2px solid var(--ink);background:var(--chip);color:var(--ink);border-radius:50%;font-size:20px;font-weight:700;cursor:pointer;line-height:1}
+.cnt button:active{background:var(--yel);color:#14213d}
+.cnt b{min-width:18px;text-align:center}
+.mods{display:flex;flex-wrap:wrap;gap:8px}
+.mod{border:2px solid var(--ink);background:var(--chip);color:var(--ink);border-radius:20px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+.mod[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.res{position:sticky;bottom:8px;z-index:5}
+.big{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.num{font:900 56px/1 Impact,"Arial Black",system-ui,sans-serif;color:var(--red)}
+.lvl{font-weight:800;font-size:18px;text-align:right}
+.meter{position:relative;height:16px;border-radius:8px;background:linear-gradient(90deg,var(--grn),var(--yel) 50%,var(--red));margin:10px 0 6px;border:2px solid var(--ink)}
+.pin{position:absolute;top:-8px;width:6px;height:28px;background:var(--ink);border-radius:3px;transition:left .35s;transform:translateX(-3px)}
+.det{display:none}
+.det.on{display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.stat{background:var(--chip);border-radius:6px;padding:8px 10px;font-size:13px;color:var(--mute)}
+.stat b{display:block;color:var(--ink);font-size:17px}
+.stamp{display:inline-block;border:3px solid var(--red);color:var(--red);font:900 18px Impact,"Arial Black",sans-serif;padding:3px 10px;transform:rotate(-6deg);margin:6px 0;border-radius:4px}
+.fix{margin:6px 0 0;padding-left:20px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:2px solid var(--ink);background:var(--yel);color:#14213d;border-radius:6px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer}
+.btn.alt{background:var(--chip);color:var(--ink)}
+#ex{margin-top:10px;padding:10px;background:var(--chip);border-radius:6px;min-height:44px}
+.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}.pin{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Протокол накосяка</h1>
+<p class="sub">Отметь, что натворил муж, добавь смягчающие и отягчающие, и узнай приговор.</p>
+
+<div class="card"><h2>Что случилось</h2><div id="list"></div></div>
+<div class="card"><h2>Обстоятельства</h2><div class="mods" id="mods"></div></div>
+
+<div class="card">
+<h2>Оправдание на крайний случай</h2>
+<button class="btn alt" id="exbtn">Сгенерировать оправдание</button>
+<div id="ex">Нажми кнопку. Шанс на успех указан честно.</div>
+</div>
+</div>
+
+<div class="wrap res" style="padding:0 14px">
+<div class="card" id="rc" style="margin-bottom:0">
+<div class="big"><div class="num" id="num">0</div><div class="lvl" id="lvl">Святой человек</div></div>
+<div class="meter"><div class="pin" id="pin" style="left:0%"></div></div>
+<div class="acts"><button class="btn alt" id="tg" aria-expanded="false">Показать приговор</button><button class="btn" id="cp">Скопировать</button><button class="btn alt" id="rs">Сбросить</button></div>
+<div class="det" id="det">
+<span class="stamp" id="stamp">ДЕЛО ЗАКРЫТО</span>
+<div class="grid">
+<div class="stat">Оттепель наступит через<b id="s1">0 ч</b></div>
+<div class="stat">Стоимость искупления<b id="s2">0 ₽</b></div>
+<div class="stat">Всего косяков<b id="s3">0</b></div>
+<div class="stat">Шанс на ужин вдвоём<b id="s4">100%</b></div>
+</div>
+<b>План искупления:</b>
+<ul class="fix" id="fix"></ul>
+</div>
+</div>
+</div>
+
+<script>
+var ITEMS=[
+["Забыл годовщину или день рождения",25],
+["Сказал «ты как твоя мама»",30],
+["Не заметил новую причёску или маникюр",12],
+["Ответил «нормально» на вопрос «как я выгляжу?»",11],
+["Сказал «делай как хочешь»",10],
+["Опоздал и не позвонил",10],
+["Поспорил с её мамой",15],
+["Играл или чинил железо вместо дел",9],
+["Сказал «я сейчас», и ничего не произошло",7],
+["Не ответил на сообщение больше часа",8],
+["Не вынес мусор",6],
+["Носки мимо корзины",4],
+["Забыл купить то, о чём просили",5],
+["Потратил деньги на «очень нужную» вещь",14]
+];
+var MODS=[
+["Это уже было не раз",1.5],
+["Был предупреждён заранее",1.3],
+["При гостях или родственниках",1.4],
+["Жена голодная",1.25],
+["Сам признал вину",0.7],
+["Принёс цветы или сладкое",0.8]
+];
+var cnt=ITEMS.map(function(){return 0}),on=MODS.map(function(){return false});
+var LV=[[0,"Святой человек","ПРИДРАТЬСЯ НЕ К ЧЕМУ"],[1,"Лёгкий недосмотр","ОБОЙДЁТСЯ ВЗДОХОМ"],[16,"Бывает","ПРЕДУПРЕЖДЕНИЕ"],[36,"Надо поговорить","РАЗГОВОР НА КУХНЕ"],[56,"Серьёзный косяк","ШТРАФ ОБЯЗАТЕЛЕН"],[76,"Ночуешь на диване","ДИВАН ОДОБРЕН"],[100,"Сверх шкалы","ПЕРЕЕЗД К МАМЕ"]];
+var FIX=[[0,["Ничего не делать. Просто будь рядом."]],[1,["Сказать «прости, был неправ».","Налить чай без напоминаний."]],[16,["Сказать «прости» и объяснить, что понял.","Сделать то, о чём просили, прямо сейчас.","Купить любимое лакомство."]],[36,["Серьёзный разговор без телефона в руках.","Приготовить ужин и помыть посуду.","Букет без повода на следующий день."]],[56,["Три вечера без «я сейчас».","Ужин в ресторане с реальной бронью.","Неделя посуды и мусора без напоминаний.","Письменное извинение, не в мессенджере."]],[76,["Цветы, ужин и подарок, в таком порядке.","Месяц ответственности за быт.","Массаж на час без часов.","Честное обещание, и в этот раз выполнить."]]];
+var EXC=[["Я думал, это была проверка бдительности.",12],["Это всё из-за Меркурия.",5],["Я хотел сделать сюрприз, но не успел.",34],["Меня неправильно поняли.",8],["Я планировал это на выходных.",21],["Телефон разрядился, я переживал за тебя.",17],["Ты же сама говорила не торопить.",3],["Я уже всё осознал, просто не сказал.",42],["Ты права. Давай я сначала накормлю тебя?",78],["Виноват. Что можно сделать прямо сейчас?",91]];
+function $(i){return document.getElementById(i)}
+function build(){
+var l=$("list");l.innerHTML="";
+ITEMS.forEach(function(it,i){
+var r=document.createElement("div");r.className="row";
+r.innerHTML='<div class="t">'+it[0]+'<div class="p">'+it[1]+' баллов</div></div><div class="cnt"><button aria-label="Меньше">−</button><b>0</b><button aria-label="Больше">+</button></div>';
+var b=r.querySelectorAll("button"),n=r.querySelector("b");
+b[0].onclick=function(){if(cnt[i]>0){cnt[i]--;n.textContent=cnt[i];calc()}};
+b[1].onclick=function(){if(cnt[i]<9){cnt[i]++;n.textContent=cnt[i];calc(true)}};
+l.appendChild(r)});
+var m=$("mods");m.innerHTML="";
+MODS.forEach(function(x,i){
+var b=document.createElement("button");b.className="mod";b.setAttribute("aria-pressed","false");
+b.textContent=x[0]+" (×"+String(x[1]).replace(".",",")+")";
+b.onclick=function(){on[i]=!on[i];b.setAttribute("aria-pressed",on[i]);calc()};
+m.appendChild(b)})}
+function pick(t,s){var r=t[0];t.forEach(function(x){if(s>=x[0])r=x});return r}
+function calc(bump){
+var sum=0,n=0;cnt.forEach(function(c,i){sum+=c*ITEMS[i][1];n+=c});
+var mul=1;on.forEach(function(o,i){if(o)mul*=MODS[i][1]});
+var s=Math.round(sum*mul);
+var shown=n?Math.max(1,s):0;
+$("num").textContent=shown>=100?"100+":shown;
+var L=pick(LV,shown);$("lvl").textContent=L[1];$("stamp").textContent=L[2];
+$("pin").style.left=Math.min(shown,100)+"%";
+var h=Math.round(shown*0.8);
+$("s1").textContent=h>=48?Math.round(h/24)+" дн.":h+" ч";
+$("s2").textContent=(Math.round(shown*150/100)*100).toLocaleString("ru-RU")+" ₽";
+$("s3").textContent=n;
+$("s4").textContent=Math.max(0,100-shown)+"%";
+var f=pick(FIX,Math.min(shown,99));
+$("fix").innerHTML=f[1].map(function(x){return"<li>"+x+"</li>"}).join("");
+if(bump&&shown>=56){$("rc").classList.remove("shake");void $("rc").offsetWidth;$("rc").classList.add("shake")}}
+$("tg").onclick=function(){var d=$("det"),o=d.classList.toggle("on");this.textContent=o?"Скрыть приговор":"Показать приговор";this.setAttribute("aria-expanded",o)};
+$("rs").onclick=function(){cnt=ITEMS.map(function(){return 0});on=MODS.map(function(){return false});build();calc()};
+$("cp").onclick=function(){
+var t="Протокол накосяка: "+$("num").textContent+" из 100. "+$("lvl").textContent+". Всего косяков: "+$("s3").textContent+". Искупление: "+$("s2").textContent+".";
+var b=this;try{navigator.clipboard.writeText(t).then(function(){b.textContent="Скопировано"})}catch(e){b.textContent="Не вышло"}
+setTimeout(function(){b.textContent="Скопировать"},1500)};
+$("exbtn").onclick=function(){var e=EXC[Math.floor(Math.random()*EXC.length)];$("ex").textContent="«"+e[0]+"» Шанс на успех: "+e[1]+"%."};
+build();calc();
+</script>
+</body>
+</html>
